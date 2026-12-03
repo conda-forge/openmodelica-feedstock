@@ -60,9 +60,10 @@ outputs:
         - libboost-devel
         - libffi
         - libiconv
-        - readline
         - qt6-webengine
         - openscenegraph
+        - if: unix
+          then: readline
         - if: linux
           then:
             - libgl-devel
