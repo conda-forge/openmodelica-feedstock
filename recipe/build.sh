@@ -2,6 +2,9 @@
 
 set -x
 
+git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
+cd OpenModelica
+
 cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_ENABLE_GUI_CLIENTS=ON -DOM_OMEDIT_ENABLE_QTWEBENGINE=ON \
   -DOM_OMC_ENABLE_FORTRAN=ON -DOM_OMC_ENABLE_OPTIMIZATION=ON -DOM_OMC_ENABLE_MOO=ON \
@@ -13,5 +16,5 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
 cmake --build build --target install --parallel ${CPU_COUNT}
 
 # https://github.com/OpenModelica/OpenModelica/issues/16649
-test `uname` = "Linux" && rm ${PREFIX}/include/omc/omsicpp/Core/Modelica.h.gch
-test ! -f ${PREFIX}/include/omc/omsicpp/Core/Modelica.h.gch
+#test `uname` = "Linux" && rm ${PREFIX}/include/omc/omsicpp/Core/Modelica.h.gch
+#test ! -f ${PREFIX}/include/omc/omsicpp/Core/Modelica.h.gch

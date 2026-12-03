@@ -12,26 +12,25 @@ source:
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
     - fmilib-gnusource.patch
     # Add OM_USE_SYSTEM_ZLIB option to fix stdio.h:210:7: error: expected identifier or '(' (updated to zlib 1.3.2 upstream)
-    - zlib.patch
+    #- zlib.patch
     # add macos/aarch64 platforms (https://github.com/robbr48/fmi4c/pull/97)
-    - fmi4c.patch
+    #- fmi4c.patch
     # boost includes (https://github.com/OpenModelica/OpenModelica/pull/15982)
-    - boost.patch
+    #- boost.patch
     # SyntaxError (https://github.com/OpenModelica/OpenModelica/pull/15983)
-    - syntaxerror.patch
+    #- syntaxerror.patch
     # error: no member named 'random_shuffle' in namespace 'std' (https://github.com/OpenModelica/OMCompiler-3rdParty/pull/219)
-    - random_shuffle.patch
+    #- random_shuffle.patch
     # hidden symbol `XML_SetUserData' in libfmilib.a(xmlparse.c.o) is referenced by DSO (OMEdit link with Qt6WebEngine/OSG)
-    - fmil-visibility.patch
+    #- fmil-visibility.patch
     # ld: unknown option: --no-undefined (https://github.com/OpenModelica/OpenModelica/pull/15990)
-    - undefined.patch
+    #- undefined.patch
     # cc1: error: '-Werror=c23-extensions': no option '-Wc23-extensions (https://github.com/OpenModelica/OpenModelica/pull/16297)
-    - 0001-SimRT-C-Mismatching-clang-flags.patch
+    #- 0001-SimRT-C-Mismatching-clang-flags.patch
 
 build:
   number: 2
   skip:
-    - win
     - osx and x86_64
 
 outputs:
@@ -73,7 +72,7 @@ outputs:
             - libintl-devel
     build:
       script:
-        file: build.sh
+        file: ${{ "build.bat" if win else "build.sh" }}
 
   # Compiler-only install: omc, OMSimulator and the simulation runtimes,
   # without the Qt GUI clients or java.
