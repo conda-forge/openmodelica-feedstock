@@ -42,6 +42,7 @@ outputs:
       build:
         - cmake
         - ninja
+        - rust
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
