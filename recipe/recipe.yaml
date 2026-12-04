@@ -43,6 +43,8 @@ outputs:
         - cmake
         - ninja
         - rust
+        - if: unix
+          then: rust-src
         - python
         - clang
         - clangxx

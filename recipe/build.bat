@@ -123,6 +123,29 @@ REM OpenModelica (master)
 REM ---------------------------------------------------------------------------
 cd "%SRC_DIR%"
 
+REM conda's rust ships no rust-src component or wasm targets; the wasm_jit build
+REM script cross-builds via -Zbuild-std, which needs the library sources in the
+REM sysroot (exact toolchain version required).
+for /f "tokens=2" %%v in ('rustc --version') do set "RUSTC_VER=%%v"
+set "RUST_SRC_DST=%BUILD_PREFIX%\lib\rustlib\src\rust"
+if not exist "%RUST_SRC_DST%\library\Cargo.toml" (
+  curl -L --retry 3 -o rust-src.tar.gz "https://static.rust-lang.org/dist/rust-src-%RUSTC_VER%.tar.gz"
+  if %ERRORLEVEL% neq 0 exit 1
+  if exist rust-src-tmp rmdir /s /q rust-src-tmp
+  mkdir rust-src-tmp
+  tar xzf rust-src.tar.gz -C rust-src-tmp
+  if %ERRORLEVEL% neq 0 exit 1
+  for /d %%d in (rust-src-tmp\*) do if exist "%%d\lib\rustlib\src\rust\library\Cargo.toml" (
+    if not exist "%RUST_SRC_DST%" mkdir "%RUST_SRC_DST%"
+    xcopy /E /I /Y "%%d\lib\rustlib\src\rust" "%RUST_SRC_DST%"
+    if %ERRORLEVEL% neq 0 exit 1
+  )
+)
+if not exist "%RUST_SRC_DST%\library\Cargo.toml" (
+  echo "rust-src not installed"
+  exit 1
+)
+
 set "OMDEV=%LIBRARY_PREFIX%"
 set "MSYSTEM_PREFIX=%LIBRARY_PREFIX%"
 
