@@ -65,6 +65,7 @@ outputs:
       host:
         - openjdk
         - llvmdev ==${{ llvm_version }}
+        - asio
         - libblas
         - liblapack
         - libcurl
