@@ -145,6 +145,10 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
 # RUSTC_BOOTSTRAP unlocks it on stable; RUST_OMC_CI=ON above selects the
 # release profile so the nightly-only backend is never actually used.
 export RUSTC_BOOTSTRAP=1
+# The simrt build scripts link bare -lblas -llapack, which only resolve from
+# a default linker path; conda's live in $PREFIX/lib. (Upstream fix: export
+# the CMake-found absolute paths via OMC_LAPACK_LINK on all platforms.)
+export RUSTFLAGS="${RUSTFLAGS-} -L native=${PREFIX}/lib"
 # conda-forge's rustc links LLVM dynamically and requires an exact version
 # match. The env can mix LLVM majors (e.g. osx: llvmdev 22 for the compilers,
 # libllvm23 for rust) and rustc may then load the wrong libLLVM. Point the

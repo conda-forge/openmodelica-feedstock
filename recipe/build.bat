@@ -148,6 +148,9 @@ REM `codegen-backend` cargo feature (cranelift dev profile; release uses LLVM).
 REM RUSTC_BOOTSTRAP unlocks it on stable; RUST_OMC_CI=ON above selects the
 REM release profile so the nightly-only backend is never actually used.
 set "RUSTC_BOOTSTRAP=1"
+REM The simrt build scripts link bare -lblas -llapack, which only resolve from
+REM a default linker path; conda's live in %LIBRARY_PREFIX%/lib.
+set "RUSTFLAGS=%RUSTFLAGS% -L native=%LIB_FWD%/lib"
 
 REM Workaround (no patch): OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
 REM mmtorust as an unlisted side effect of rust_codegen, so a single-shot
