@@ -152,13 +152,20 @@ cmake --build build --target rust_codegen --parallel ${CPU_COUNT}
 # The wasm cross-builds (wasi-libc PIC sysroot, SUNDIALS/KLU/Lis/PRIMME) are
 # configured by ExternalProject at build time and inherit the environment:
 # conda's GNU-ld LDFLAGS (e.g. --sort-common, --as-needed) make wasm-ld fail
-# the libc.so link. Native flags are baked into build.ninja at configure time
-# above and cargo does not read LDFLAGS, so build just the wasm stack with
-# LDFLAGS cleared. Its build dirs keep the clean flags; the final build reuses
-# them without reconfiguring (env is not a configure dependency).
+# the libc.so link and CFLAGS (-march=nocona, ...) is rejected for wasm32.
+# Native flags are baked into build.ninja at configure time above and cargo
+# does not read these vars, so build just the wasm stack with them cleared.
+# Its build dirs keep the clean flags; the final build reuses them without
+# reconfiguring (env is not a configure dependency).
+_SAVED_CFLAGS=${CFLAGS-__unset__}
+_SAVED_CPPFLAGS=${CPPFLAGS-__unset__}
+_SAVED_CXXFLAGS=${CXXFLAGS-__unset__}
 _SAVED_LDFLAGS=${LDFLAGS-__unset__}
-export LDFLAGS=""
+export CFLAGS="" CPPFLAGS="" CXXFLAGS="" LDFLAGS=""
 cmake --build build --target rust_sundials_collect --parallel ${CPU_COUNT}
+if [[ ${_SAVED_CFLAGS} == __unset__ ]]; then unset CFLAGS; else export CFLAGS=${_SAVED_CFLAGS}; fi
+if [[ ${_SAVED_CPPFLAGS} == __unset__ ]]; then unset CPPFLAGS; else export CPPFLAGS=${_SAVED_CPPFLAGS}; fi
+if [[ ${_SAVED_CXXFLAGS} == __unset__ ]]; then unset CXXFLAGS; else export CXXFLAGS=${_SAVED_CXXFLAGS}; fi
 if [[ ${_SAVED_LDFLAGS} == __unset__ ]]; then unset LDFLAGS; else export LDFLAGS=${_SAVED_LDFLAGS}; fi
 cmake --build build --target install --parallel ${CPU_COUNT}
 

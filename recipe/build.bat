@@ -158,14 +158,23 @@ if errorlevel 1 exit 1
 
 REM The wasm cross-builds (wasi-libc PIC sysroot, SUNDIALS/KLU/Lis/PRIMME) are
 REM configured by ExternalProject at build time and inherit the environment:
-REM conda's GNU-ld LDFLAGS make wasm-ld fail the libc.so link. Native flags
-REM are baked in at configure time above and cargo does not read LDFLAGS, so
-REM build just the wasm stack with LDFLAGS cleared. Its build dirs keep the
-REM clean flags; the final build reuses them without reconfiguring.
+REM conda's flags make the wasm toolchain fail. Native flags are baked in at
+REM configure time above and cargo does not read these vars, so build just the
+REM wasm stack with them cleared. Its build dirs keep the clean flags; the
+REM final build reuses them without reconfiguring.
+set "SAVED_CFLAGS=%CFLAGS%"
+set "SAVED_CPPFLAGS=%CPPFLAGS%"
+set "SAVED_CXXFLAGS=%CXXFLAGS%"
 set "SAVED_LDFLAGS=%LDFLAGS%"
+set "CFLAGS="
+set "CPPFLAGS="
+set "CXXFLAGS="
 set "LDFLAGS="
 cmake --build build --target rust_sundials_collect --config Release --parallel %CPU_COUNT%
 if errorlevel 1 exit 1
+set "CFLAGS=%SAVED_CFLAGS%"
+set "CPPFLAGS=%SAVED_CPPFLAGS%"
+set "CXXFLAGS=%SAVED_CXXFLAGS%"
 set "LDFLAGS=%SAVED_LDFLAGS%"
 
 cmake --build build --target install --config Release --parallel %CPU_COUNT%
