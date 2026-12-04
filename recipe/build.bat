@@ -136,8 +136,15 @@ cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -DOM_OMC_ENABLE_FORTRAN=OFF ^
     -DOM_USE_SYSTEM_LIBFFI=ON ^
     -DOM_USE_SYSTEM_ZLIB=ON ^
+    -DRUST_OMC_CI=ON ^
     -B build .
 if errorlevel 1 exit 1
+
+REM conda ships stable Rust, but the workspace manifest uses the nightly-only
+REM `codegen-backend` cargo feature (cranelift dev profile; release uses LLVM).
+REM RUSTC_BOOTSTRAP unlocks it on stable; RUST_OMC_CI=ON above selects the
+REM release profile so the nightly-only backend is never actually used.
+set "RUSTC_BOOTSTRAP=1"
 
 REM Workaround (no patch): OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
 REM mmtorust as an unlisted side effect of rust_codegen, so a single-shot

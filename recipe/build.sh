@@ -138,12 +138,16 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_SYSTEM_LIBFFI=ON \
   -DOM_USE_SYSTEM_ZLIB=ON \
   -DOM_MACOS_APP_BUNDLE=OFF \
+  -DRUST_OMC_CI=ON \
   -B build -S .
-# Workaround (no patch): OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
-# mmtorust as an unlisted side effect of rust_codegen, so a single-shot
-# install build fails Ninja's plan phase ("missing and no known rule to
-# make it"). Build rust_codegen first; the files then exist for install.
-# (Upstream fix: declare them as BYPRODUCTS of the codegen rule.)
+# conda ships stable Rust, but the workspace manifest uses the nightly-only
+# `codegen-backend` cargo feature (cranelift dev profile; release uses LLVM).
+# RUSTC_BOOTSTRAP unlocks it on stable; RUST_OMC_CI=ON above selects the
+# release profile so the nightly-only backend is never actually used.
+export RUSTC_BOOTSTRAP=1
+# Build rust_codegen first: OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
+# mmtorust as an unlisted side effect, so a single-shot install build fails
+# Ninja's plan phase ("missing and no known rule to make it").
 cmake --build build --target rust_codegen --parallel ${CPU_COUNT}
 cmake --build build --target install --parallel ${CPU_COUNT}
 
