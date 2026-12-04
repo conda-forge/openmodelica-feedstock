@@ -139,5 +139,13 @@ cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -B build .
 if errorlevel 1 exit 1
 
+REM Workaround (no patch): OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
+REM mmtorust as an unlisted side effect of rust_codegen, so a single-shot
+REM install build fails Ninja's plan phase ("missing and no known rule to
+REM make it"). Build rust_codegen first; the files then exist for install.
+REM (Upstream fix: declare them as BYPRODUCTS of the codegen rule.)
+cmake --build build --target rust_codegen --config Release --parallel %CPU_COUNT%
+if errorlevel 1 exit 1
+
 cmake --build build --target install --config Release --parallel %CPU_COUNT%
 if errorlevel 1 exit 1

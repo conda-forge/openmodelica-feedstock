@@ -139,6 +139,12 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_SYSTEM_ZLIB=ON \
   -DOM_MACOS_APP_BUNDLE=OFF \
   -B build -S .
+# Workaround (no patch): OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
+# mmtorust as an unlisted side effect of rust_codegen, so a single-shot
+# install build fails Ninja's plan phase ("missing and no known rule to
+# make it"). Build rust_codegen first; the files then exist for install.
+# (Upstream fix: declare them as BYPRODUCTS of the codegen rule.)
+cmake --build build --target rust_codegen --parallel ${CPU_COUNT}
 cmake --build build --target install --parallel ${CPU_COUNT}
 
 # https://github.com/OpenModelica/OpenModelica/issues/16649
