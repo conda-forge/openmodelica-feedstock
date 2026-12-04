@@ -1,3 +1,123 @@
+@echo on
+REM ---------------------------------------------------------------------------
+REM wasi-compiler-rt (vendored from staged-recipes/recipes/wasi-compiler-rt)
+REM OpenModelica master needs wasm32-wasip1 compiler-rt builtins at build time.
+REM Keep LLVM_VERSION/SHA in sync with recipe.yaml (llvm_version).
+REM ---------------------------------------------------------------------------
+set "LLVM_VERSION=23.1.7"
+set "LLVM_SHA256=c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2"
+set "LLVM_URL=https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-%LLVM_VERSION%.tar.gz"
+
+set "WASI_WORK_DIR=%SRC_DIR%\wasi-compiler-rt-work"
+if not exist "%WASI_WORK_DIR%" mkdir "%WASI_WORK_DIR%"
+cd "%WASI_WORK_DIR%"
+
+if not exist llvm-project.tar.gz (
+  curl -L -o llvm-project.tar.gz "%LLVM_URL%"
+  if %ERRORLEVEL% neq 0 exit 1
+)
+
+REM verify sha256 + extract (python is a build requirement)
+python -c "import hashlib,sys; h=hashlib.sha256(open('llvm-project.tar.gz','rb').read()).hexdigest(); sys.exit(0 if h=='%LLVM_SHA256%' else (print('sha256 mismatch: '+h), 1))"
+if %ERRORLEVEL% neq 0 exit 1
+tar xzf llvm-project.tar.gz
+if %ERRORLEVEL% neq 0 exit 1
+
+REM detect clang major from the build compiler (PKG_VERSION is OpenModelica's)
+for /f "tokens=1 delims=." %%i in ('clang --dump-version') do set "MAJOR_VER=%%i"
+echo CLANG_MAJOR=%MAJOR_VER%
+
+:: CMake needs forward slashes even on Windows (else \b, \l escapes)
+set "LIB_FWD=%LIBRARY_PREFIX:\=/%"
+set "RESOURCE_DIR_FWD=%LIB_FWD%/lib/clang/%MAJOR_VER%"
+set "RESOURCE_DIR=%LIBRARY_PREFIX%\lib\clang\%MAJOR_VER%"
+
+where clang
+where llvm-ar
+clang --version
+llvm-ar --version
+
+:: resolve absolute tool paths (CMake/Ninja need full paths, not PATH lookup)
+for /f "delims=" %%i in ('where clang') do set "CLANG_BIN=%%i" & goto :got_clang
+:got_clang
+for /f "delims=" %%i in ('where clang++') do set "CLANGXX_BIN=%%i" & goto :got_clangxx
+:got_clangxx
+for /f "delims=" %%i in ('where llvm-ar') do set "LLVM_AR_BIN=%%i" & goto :got_ar
+:got_ar
+for /f "delims=" %%i in ('where llvm-ranlib') do set "LLVM_RANLIB_BIN=%%i" & goto :got_ranlib
+:got_ranlib
+set "CLANG_FWD=%CLANG_BIN:\=/%"
+set "CLANGXX_FWD=%CLANGXX_BIN:\=/%"
+set "LLVM_AR_FWD=%LLVM_AR_BIN:\=/%"
+set "LLVM_RANLIB_FWD=%LLVM_RANLIB_BIN:\=/%"
+echo CLANG=%CLANG_FWD%
+echo AR=%LLVM_AR_FWD%
+
+if exist compiler-rt (
+  set "SRC_RT=compiler-rt"
+) else (
+  for /d %%d in (llvm-project-*) do if exist "%%d\compiler-rt" set "SRC_RT=%%d\compiler-rt"
+)
+if not defined SRC_RT (
+  echo "compiler-rt dir not found"
+  dir
+  exit 1
+)
+echo SRC_RT=%SRC_RT%
+
+cmake -S %SRC_RT% -B build-wasip1 -G Ninja ^
+  -DCMAKE_BUILD_TYPE=Release ^
+  -DCMAKE_INSTALL_PREFIX="%LIB_FWD%" ^
+  -DCMAKE_PREFIX_PATH="%LIB_FWD%" ^
+  -DCMAKE_AR="%LLVM_AR_FWD%" ^
+  -DCMAKE_RANLIB="%LLVM_RANLIB_FWD%" ^
+  -DCMAKE_ASM_COMPILER="%CLANG_FWD%" ^
+  -DCMAKE_C_COMPILER="%CLANG_FWD%" ^
+  -DCMAKE_CXX_COMPILER="%CLANGXX_FWD%" ^
+  -DCMAKE_C_COMPILER_WORKS=ON ^
+  -DCMAKE_CXX_COMPILER_WORKS=ON ^
+  -DCMAKE_C_LINKER_DEPFILE_SUPPORTED=OFF ^
+  -DCMAKE_CXX_LINKER_DEPFILE_SUPPORTED=OFF ^
+  -DCMAKE_SYSTEM_NAME=WASI ^
+  -DCMAKE_SYSTEM_PROCESSOR=wasm32 ^
+  -DCMAKE_SYSTEM_VERSION=1 ^
+  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY ^
+  -DCMAKE_C_FLAGS=-fno-exceptions ^
+  -DCMAKE_CXX_FLAGS=-fno-exceptions ^
+  -DCOMPILER_RT_BAREMETAL_BUILD=ON ^
+  -DCOMPILER_RT_STANDALONE_BUILD=ON ^
+  -DLLVM_DIR="%LIB_FWD%/lib/cmake/llvm" ^
+  -DLLVM_CONFIG_PATH="%LIB_FWD%/bin/llvm-config.exe" ^
+  -DCMAKE_MODULE_PATH="%LIB_FWD%/lib/cmake" ^
+  -DCOMPILER_RT_BUILD_CTX_PROFILE=OFF ^
+  -DCOMPILER_RT_BUILD_GWP_ASAN=OFF ^
+  -DCOMPILER_RT_BUILD_LIBFUZZER=OFF ^
+  -DCOMPILER_RT_BUILD_MEMPROF=OFF ^
+  -DCOMPILER_RT_BUILD_ORC=OFF ^
+  -DCOMPILER_RT_BUILD_PROFILE=OFF ^
+  -DCOMPILER_RT_BUILD_SANITIZERS=OFF ^
+  -DCOMPILER_RT_BUILD_XRAY=OFF ^
+  -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON ^
+  -DCOMPILER_RT_HAS_FPIC_FLAG=OFF ^
+  -DCOMPILER_RT_INCLUDE_TESTS=OFF ^
+  -DCOMPILER_RT_INSTALL_PATH="%RESOURCE_DIR_FWD%" ^
+  -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON ^
+  -DCMAKE_C_COMPILER_TARGET=wasm32-wasip1 ^
+  -DCMAKE_CXX_COMPILER_TARGET=wasm32-wasip1 ^
+  -DCMAKE_ASM_COMPILER_TARGET=wasm32-wasip1
+if %ERRORLEVEL% neq 0 exit 1
+cmake --build build-wasip1
+if %ERRORLEVEL% neq 0 exit 1
+cmake --install build-wasip1
+if %ERRORLEVEL% neq 0 exit 1
+
+dir "%RESOURCE_DIR%\lib"
+
+REM ---------------------------------------------------------------------------
+REM OpenModelica (master)
+REM ---------------------------------------------------------------------------
+cd "%SRC_DIR%"
+
 set "OMDEV=%LIBRARY_PREFIX%"
 set "MSYSTEM_PREFIX=%LIBRARY_PREFIX%"
 
