@@ -54,7 +54,8 @@ outputs:
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
-        - ${{ compiler('fortran') }}
+        - if: unix
+          then: ${{ compiler('fortran') }}
         - if: unix
           then:
             - pkg-config

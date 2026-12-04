@@ -20,8 +20,9 @@ fi
 echo "${LLVM_SHA256}  llvm-project.tar.gz" | sha256sum -c -
 tar xzf llvm-project.tar.gz
 
-CLANG_MAJOR=$(clang --dump-version | cut -d. -f1)
-RESOURCE_DIR=${PREFIX}/lib/clang/${CLANG_MAJOR}
+CLANG_MAJOR=$(echo ${LLVM_VERSION} | cut -d. -f1)
+RESOURCE_DIR_HOST=${PREFIX}/lib/clang/${CLANG_MAJOR}
+RESOURCE_DIR_BUILD=${BUILD_PREFIX}/lib/clang/${CLANG_MAJOR}
 
 CLANG=$(which clang)
 CLANGXX=$(which clang++ || which clangxx || echo ${BUILD_PREFIX}/bin/clang++)
@@ -76,7 +77,7 @@ COMMON_ARGS=(
   -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON
   -DCOMPILER_RT_HAS_FPIC_FLAG=OFF
   -DCOMPILER_RT_INCLUDE_TESTS=OFF
-  -DCOMPILER_RT_INSTALL_PATH=${RESOURCE_DIR}
+  -DCOMPILER_RT_INSTALL_PATH=${RESOURCE_DIR_HOST}
   -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON
 )
 
@@ -89,17 +90,35 @@ cmake --build build-wasip1 --parallel ${CPU_COUNT}
 cmake --install build-wasip1
 
 # compat symlinks like Arch (wasi, wasip2, without unknown-)
-cd ${RESOURCE_DIR}/lib
-for d in wasm32-unknown-wasip1 wasm32-wasip1; do
-  if [[ -d ${d} ]]; then
-    ln -sfn ${d} wasm32-unknown-wasi || true
-    ln -sfn ${d} wasm32-wasi || true
-    ln -sfn ${d} wasm32-unknown-wasip2 || true
-    ln -sfn ${d} wasm32-wasip2 || true
-    break
+for _RDIR in "${RESOURCE_DIR_HOST}" "${RESOURCE_DIR_BUILD}"; do
+  if [[ "${_RDIR}" != "${RESOURCE_DIR_HOST}" ]]; then
+    mkdir -p "${_RDIR}"
+    cp -r "${RESOURCE_DIR_HOST}/lib/." "${_RDIR}/lib/" 2>/dev/null || cp -r "${RESOURCE_DIR_HOST}/." "${_RDIR}/" 2>/dev/null || true
+  fi
+  if [[ -d "${_RDIR}/lib" ]]; then
+    cd "${_RDIR}/lib"
+    for d in wasm32-unknown-wasip1 wasm32-wasip1; do
+      if [[ -d ${d} ]]; then
+        ln -sfn ${d} wasm32-unknown-wasi || true
+        ln -sfn ${d} wasm32-wasi || true
+        ln -sfn ${d} wasm32-unknown-wasip2 || true
+        ln -sfn ${d} wasm32-wasip2 || true
+        break
+      fi
+    done
   fi
 done
-ls -R ${RESOURCE_DIR}/lib | head -n 100
+ls -R "${RESOURCE_DIR_HOST}/lib" | head -n 100
+ls -R "${RESOURCE_DIR_BUILD}/lib" | head -n 100
+
+# make sure the build-time clang (BUILD_PREFIX) finds the builtins,
+# like OMCompiler/Compiler/.cmake/rust_omc.cmake checks
+"${CLANG}" --target=wasm32-wasip1 -print-libgcc-file-name
+_CLANG_RESOURCEDIR=$("${CLANG}" -print-resource-dir 2>/dev/null || true)
+if [[ -n "${_CLANG_RESOURCEDIR}" && "${_CLANG_RESOURCEDIR}" != "${RESOURCE_DIR_BUILD}" ]]; then
+  mkdir -p "${_CLANG_RESOURCEDIR}"
+  cp -r "${RESOURCE_DIR_HOST}/lib/." "${_CLANG_RESOURCEDIR}/lib/" 2>/dev/null || cp -r "${RESOURCE_DIR_HOST}/." "${_CLANG_RESOURCEDIR}/" 2>/dev/null || true
+fi
 
 # ---------------------------------------------------------------------------
 # OpenModelica (master)

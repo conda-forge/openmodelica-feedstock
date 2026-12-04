@@ -23,8 +23,9 @@ if %ERRORLEVEL% neq 0 exit 1
 tar xzf llvm-project.tar.gz
 if %ERRORLEVEL% neq 0 exit 1
 
-REM detect clang major from the build compiler (PKG_VERSION is OpenModelica's)
-for /f "tokens=1 delims=." %%i in ('clang --dump-version') do set "MAJOR_VER=%%i"
+REM derive clang major from pinned LLVM_VERSION (PKG_VERSION is OpenModelica's,
+REM and conda's clang wrapper may not support --dump-version)
+for /f "tokens=1 delims=." %%i in ("%LLVM_VERSION%") do set "MAJOR_VER=%%i"
 echo CLANG_MAJOR=%MAJOR_VER%
 
 :: CMake needs forward slashes even on Windows (else \b, \l escapes)
@@ -113,6 +114,14 @@ if %ERRORLEVEL% neq 0 exit 1
 
 dir "%RESOURCE_DIR%\lib"
 
+REM mirror builtins to the build-time clang prefix so
+REM OMCompiler/Compiler/.cmake/rust_omc.cmake finds them
+if not exist "%BUILD_PREFIX%\Library\lib\clang\%MAJOR_VER%\lib" mkdir "%BUILD_PREFIX%\Library\lib\clang\%MAJOR_VER%\lib"
+xcopy /E /I /Y "%RESOURCE_DIR%\lib" "%BUILD_PREFIX%\Library\lib\clang\%MAJOR_VER%\lib"
+if %ERRORLEVEL% neq 0 exit 1
+clang --target=wasm32-wasip1 -print-libgcc-file-name
+if %ERRORLEVEL% neq 0 exit 1
+
 REM ---------------------------------------------------------------------------
 REM OpenModelica (master)
 REM ---------------------------------------------------------------------------
@@ -128,6 +137,7 @@ cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -DOM_ENABLE_GUI_CLIENTS=ON -DOM_OMEDIT_ENABLE_QTWEBENGINE=ON ^
     -DCMAKE_BUILD_TYPE=Release ^
     -DOM_USE_CCACHE=OFF ^
+    -DOM_OMC_ENABLE_FORTRAN=OFF ^
     -DOM_USE_SYSTEM_LIBFFI=ON ^
     -DOM_USE_SYSTEM_ZLIB=ON \
     -B build .
