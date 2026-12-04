@@ -1,7 +1,5 @@
 context:
   version: "1.27.2"
-  llvm_version: "23.1.7"
-  llvm_sha256: c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2
 
 recipe:
   name: openmodelica
@@ -46,11 +44,11 @@ outputs:
         - ninja
         - rust
         - python
-        - clang ==${{ llvm_version }}
-        - clangxx ==${{ llvm_version }}
-        - lld ==${{ llvm_version }}
-        - llvm-tools ==${{ llvm_version }}
-        - llvmdev ==${{ llvm_version }}
+        - clang
+        - clangxx
+        - lld
+        - llvm-tools
+        - llvmdev
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
@@ -64,7 +62,7 @@ outputs:
             - make
       host:
         - openjdk
-        - llvmdev ==${{ llvm_version }}
+        - llvmdev
         - asio
         - libblas
         - liblapack

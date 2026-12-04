@@ -2,11 +2,16 @@
 REM ---------------------------------------------------------------------------
 REM wasi-compiler-rt (vendored from staged-recipes/recipes/wasi-compiler-rt)
 REM OpenModelica master needs wasm32-wasip1 compiler-rt builtins at build time.
-REM Keep LLVM_VERSION/SHA in sync with recipe.yaml (llvm_version).
+REM The toolchain is unpinned: detect the build clang's version and fetch
+REM matching llvm-project sources.
 REM ---------------------------------------------------------------------------
-set "LLVM_VERSION=23.1.7"
-set "LLVM_SHA256=c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2"
-set "LLVM_URL=https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-%LLVM_VERSION%.tar.gz"
+for /f "tokens=3" %%v in ('clang --version ^| findstr /C:"version"') do set "CLANG_VERSION=%%v"
+echo CLANG_VERSION=%CLANG_VERSION%
+REM derive clang major from detected version (PKG_VERSION is OpenModelica's,
+REM and conda's clang wrapper may not support --dump-version)
+for /f "tokens=1 delims=." %%i in ("%CLANG_VERSION%") do set "MAJOR_VER=%%i"
+echo CLANG_MAJOR=%MAJOR_VER%
+set "LLVM_URL=https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-%CLANG_VERSION%.tar.gz"
 
 set "WASI_WORK_DIR=%SRC_DIR%\wasi-compiler-rt-work"
 if not exist "%WASI_WORK_DIR%" mkdir "%WASI_WORK_DIR%"
@@ -16,17 +21,8 @@ if not exist llvm-project.tar.gz (
   curl -L -o llvm-project.tar.gz "%LLVM_URL%"
   if %ERRORLEVEL% neq 0 exit 1
 )
-
-REM verify sha256 + extract (python is a build requirement)
-python -c "import hashlib,sys; h=hashlib.sha256(open('llvm-project.tar.gz','rb').read()).hexdigest(); sys.exit(0 if h=='%LLVM_SHA256%' else (print('sha256 mismatch: '+h), 1))"
-if %ERRORLEVEL% neq 0 exit 1
 tar xzf llvm-project.tar.gz
 if %ERRORLEVEL% neq 0 exit 1
-
-REM derive clang major from pinned LLVM_VERSION (PKG_VERSION is OpenModelica's,
-REM and conda's clang wrapper may not support --dump-version)
-for /f "tokens=1 delims=." %%i in ("%LLVM_VERSION%") do set "MAJOR_VER=%%i"
-echo CLANG_MAJOR=%MAJOR_VER%
 
 :: CMake needs forward slashes even on Windows (else \b, \l escapes)
 set "LIB_FWD=%LIBRARY_PREFIX:\=/%"

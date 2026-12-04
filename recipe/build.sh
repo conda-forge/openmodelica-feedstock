@@ -5,24 +5,27 @@ set -ex
 # ---------------------------------------------------------------------------
 # wasi-compiler-rt (vendored from staged-recipes/recipes/wasi-compiler-rt)
 # OpenModelica master needs wasm32-wasip1 compiler-rt builtins at build time.
-# Keep LLVM_VERSION/SHA in sync with recipe.yaml (llvm_version).
+# The toolchain is unpinned on purpose: the default compilers per platform
+# (e.g. clang 22 on osx-arm64) constrain the clang/llvm major version via
+# compiler-rt, so we detect the build clang's version and fetch matching
+# llvm-project sources.
 # ---------------------------------------------------------------------------
-LLVM_VERSION="23.1.7"
-LLVM_SHA256="c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2"
+CLANG_VERSION=$(clang --version | head -n1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)
+CLANG_MAJOR=$(echo ${CLANG_VERSION} | cut -d. -f1)
+echo "build clang version: ${CLANG_VERSION} (major ${CLANG_MAJOR})"
+test -n "${CLANG_MAJOR}"
+
+RESOURCE_DIR_HOST=${PREFIX}/lib/clang/${CLANG_MAJOR}
+RESOURCE_DIR_BUILD=${BUILD_PREFIX}/lib/clang/${CLANG_MAJOR}
 
 WASI_WORK_DIR=${SRC_DIR}/wasi-compiler-rt-work
 mkdir -p "${WASI_WORK_DIR}"
 cd "${WASI_WORK_DIR}"
 
-if [[ ! -f llvm-project.tar.gz ]]; then
-  curl -L -o llvm-project.tar.gz "https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-${LLVM_VERSION}.tar.gz"
+if [[ ! -f llvm-project-${CLANG_VERSION}.tar.gz ]]; then
+  curl -L -o llvm-project-${CLANG_VERSION}.tar.gz "https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-${CLANG_VERSION}.tar.gz"
 fi
-echo "${LLVM_SHA256}  llvm-project.tar.gz" | sha256sum -c -
-tar xzf llvm-project.tar.gz
-
-CLANG_MAJOR=$(echo ${LLVM_VERSION} | cut -d. -f1)
-RESOURCE_DIR_HOST=${PREFIX}/lib/clang/${CLANG_MAJOR}
-RESOURCE_DIR_BUILD=${BUILD_PREFIX}/lib/clang/${CLANG_MAJOR}
+tar xzf llvm-project-${CLANG_VERSION}.tar.gz
 
 CLANG=$(which clang)
 CLANGXX=$(which clang++ || which clangxx || echo ${BUILD_PREFIX}/bin/clang++)
