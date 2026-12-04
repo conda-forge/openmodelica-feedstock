@@ -139,7 +139,7 @@ cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -DOM_USE_CCACHE=OFF ^
     -DOM_OMC_ENABLE_FORTRAN=OFF ^
     -DOM_USE_SYSTEM_LIBFFI=ON ^
-    -DOM_USE_SYSTEM_ZLIB=ON \
+    -DOM_USE_SYSTEM_ZLIB=ON ^
     -B build .
 if errorlevel 1 exit 1
 
