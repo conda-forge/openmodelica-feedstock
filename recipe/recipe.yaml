@@ -73,6 +73,7 @@ outputs:
         - libffi
         - libiconv
         - qt6-webengine
+        - qt6-quick3d
         - openscenegraph
         - if: unix
           then: readline
@@ -128,6 +129,7 @@ outputs:
       ignore_run_exports:
         by_name:
           - qt6-webengine
+          - qt6-quick3d
           - openscenegraph
           - libgl
           - libegl
@@ -171,6 +173,7 @@ outputs:
         - ${{ pin_subpackage('openmodelica-omc', exact=True) }}
         - openjdk
         - qt6-webengine
+        - qt6-quick3d
         - openscenegraph
       run_constraints:
         - omcompiler <0
