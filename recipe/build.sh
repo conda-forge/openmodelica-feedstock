@@ -145,6 +145,18 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
 # RUSTC_BOOTSTRAP unlocks it on stable; RUST_OMC_CI=ON above selects the
 # release profile so the nightly-only backend is never actually used.
 export RUSTC_BOOTSTRAP=1
+# conda-forge's rustc links LLVM dynamically and requires an exact version
+# match. The env can mix LLVM majors (e.g. osx: llvmdev 22 for the compilers,
+# libllvm23 for rust) and rustc may then load the wrong libLLVM. Point the
+# unversioned symlink at rustc's own LLVM major.
+_RUST_LLVM_MAJOR=$(rustc --version --verbose 2>/dev/null | sed -n 's/^LLVM version: \([0-9][0-9]*\).*/\1/p')
+if [[ -n "${_RUST_LLVM_MAJOR}" ]]; then
+  _RUST_LLVM_DYLIB=$(ls -d "${BUILD_PREFIX}/lib/libLLVM.${_RUST_LLVM_MAJOR}"*.dylib 2>/dev/null | head -n1)
+  if [[ -n "${_RUST_LLVM_DYLIB}" ]]; then
+    ln -sfn "${_RUST_LLVM_DYLIB}" "${BUILD_PREFIX}/lib/libLLVM.dylib"
+  fi
+fi
+ls -l "${BUILD_PREFIX}/lib"/libLLVM* 2>/dev/null || true
 # Build rust_codegen first: OpenModelicaScriptingAPIQt.{cpp,h} are emitted by
 # mmtorust as an unlisted side effect, so a single-shot install build fails
 # Ninja's plan phase ("missing and no known rule to make it").
