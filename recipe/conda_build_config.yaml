@@ -1,0 +1,5 @@
+# bomc link hangs for unknown reason
+c_compiler_version:        # [osx]
+  - 21                     # [osx]
+cxx_compiler_version:      # [osx]
+  - 21                     # [osx]

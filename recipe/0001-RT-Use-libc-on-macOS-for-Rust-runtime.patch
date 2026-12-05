@@ -1,0 +1,37 @@
+From e37a3948c0b44efae5f364b0cb5c1831dfbfdc85 Mon Sep 17 00:00:00 2001
+From: Julien Schueller <schueller@phimeca.com>
+Date: Sat, 26 Dec 2026 22:30:33 +0100
+Subject: [PATCH] [RT] Use libc++ on macOS for Rust runtime
+
+openmodelica_sim_meta/build.rs unconditionally linked
+stdc++, which does not exist as a linkable library on
+macOS (only libc++), failing the libSimulationRuntimeRust
+link with 'ld: library not found for -lstdc++' (found via
+the conda-forge osx-arm64 build). Select c++ when
+CARGO_CFG_TARGET_OS is macos.
+---
+ .../SimulationRuntime/rust/openmodelica_sim_meta/build.rs    | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/OMCompiler/SimulationRuntime/rust/openmodelica_sim_meta/build.rs b/OMCompiler/SimulationRuntime/rust/openmodelica_sim_meta/build.rs
+index 342d4c19ee..b78dde9f95 100644
+--- a/OMCompiler/SimulationRuntime/rust/openmodelica_sim_meta/build.rs
++++ b/OMCompiler/SimulationRuntime/rust/openmodelica_sim_meta/build.rs
+@@ -101,10 +101,13 @@ fn ipopt() {
+     // cross package -- and naming it fails the link.
+     let unix = std::env::var_os("CARGO_CFG_UNIX").is_some();
+     let arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
++    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+     if !unix {
+         link_lapack(&["lapack", "blas"]);
+     }
+-    let mut libs: Vec<&str> = vec!["stdc++", "gfortran"];
++    // macOS has no libstdc++; the C++ runtime there is libc++ ("c++").
++    let stdlib = if target_os == "macos" { "c++" } else { "stdc++" };
++    let mut libs: Vec<&str> = vec![stdlib, "gfortran"];
+     if matches!(arch.as_str(), "x86" | "x86_64") {
+         libs.push("quadmath");
+     }
+-- 
+2.98.0
+
