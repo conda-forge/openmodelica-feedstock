@@ -173,17 +173,17 @@ about:
     - OMCompiler/3rdParty/Cdaskr/LICENSE
     - OMCompiler/3rdParty/CMinpack/CopyrightMINPACK.txt
     - OMCompiler/3rdParty/gc/README.md
-    - OMCompiler/3rdParty/FMIL/LICENSE.md
+    - OMCompiler/3rdParty/fmi-library/LICENSE.md
     - OMCompiler/3rdParty/libffi/LICENSE
     - OMCompiler/3rdParty/libzmq/COPYING.LESSER
     - OMCompiler/3rdParty/lis-1.4.12/COPYING
     - OMCompiler/3rdParty/metis-5.1.0/LICENSE.txt
-    - OMCompiler/3rdParty/moo-0.1.0/COPYING.LESSER
+    - OMCompiler/3rdParty/moo/COPYING.LESSER
     - OMCompiler/3rdParty/open62541/open62541.txt
     - OMCompiler/3rdParty/primme-3.2.3/COPYING.txt
     - OMCompiler/3rdParty/ryu/LICENSE-Apache2
-    - OMCompiler/3rdParty/SuiteSparse-5.8.1/LICENSE.txt
-    - OMCompiler/3rdParty/sundials-5.4.0/LICENSE
+    - OMCompiler/3rdParty/SuiteSparse/LICENSE.txt
+    - OMCompiler/3rdParty/sundials/LICENSE
     - OMCompiler/3rdParty/zlib/LICENSE
   summary: The Open Source Modelica Suite
 
