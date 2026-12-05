@@ -15,6 +15,7 @@ source:
     - omedit-qfileinfo-include.patch
     - simrt-lean-and-mean.patch
     - rtclock-quadpart.patch
+    - omc-msvc-isnan.patch
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
     #- fmilib-gnusource.patch
 

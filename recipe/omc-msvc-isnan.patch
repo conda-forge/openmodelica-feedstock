@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] omc_msvc: no isinf/isnan macros for VS 2013 and newer
+
+Backport of upstream commit 33014566ed (#18626): in C++ isinf and
+isnan are functions that a macro breaks (MSVC's <cmath> fails to
+compile). MinGW behavior unchanged (_MSC_VER is 0 there when
+undefined).
+
+---
+ OMCompiler/SimulationRuntime/c/util/omc_msvc.h | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/OMCompiler/SimulationRuntime/c/util/omc_msvc.h b/OMCompiler/SimulationRuntime/c/util/omc_msvc.h
+--- a/OMCompiler/SimulationRuntime/c/util/omc_msvc.h
++++ b/OMCompiler/SimulationRuntime/c/util/omc_msvc.h
+@@ -97,10 +97,11 @@
+ unsigned int alarm (unsigned int seconds);
+ 
+ #include <float.h>
+-#if !defined(isinf) && !defined(__clang__)
++/* VS 2013 has isinf and isnan; in C++ they are functions that a macro breaks. */
++#if !defined(isinf) && _MSC_VER < 1800
+ #define isinf(d) (!_finite(d) && !_isnan(d))
+ #endif
+-#if !defined(isnan) && !defined(__clang__)
++#if !defined(isnan) && _MSC_VER < 1800
+ #define isnan _isnan
+ #endif
+ #define fpu_error(x) (isinf(x) || isnan(x))
