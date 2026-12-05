@@ -9,9 +9,9 @@ recipe:
 source:
   url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version_full }}/OpenModelica-v${{ version_full }}-src-with-submodules.zip
   sha256: 43aeef874b03b8704044d45074cc6e0002c84035364c63eb7259e318e971db6c
-  patches:
+  #patches:
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
-    - fmilib-gnusource.patch
+    #- fmilib-gnusource.patch
 
 build:
   number: 0
