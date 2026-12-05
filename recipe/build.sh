@@ -9,6 +9,7 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_SYSTEM_LIBFFI=ON \
   -DOM_USE_SYSTEM_ZLIB=ON \
   -DOM_MACOS_APP_BUNDLE=OFF \
+  -DASIO_ROOT=${SRC_DIR}/OMSimulator/3rdParty/asio \
   -B build -S .
 cmake --build build --target install --parallel ${CPU_COUNT}
 
