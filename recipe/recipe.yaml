@@ -60,6 +60,7 @@ outputs:
           then:
             - libgl-devel
             - libegl-devel
+            - minizip
         - if: osx
           then:
             - libintl-devel
@@ -104,6 +105,9 @@ outputs:
         - if: win
           then:
             - pthreads-win32
+        - if: linux
+          then:
+            - minizip
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
