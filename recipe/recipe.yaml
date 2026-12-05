@@ -13,9 +13,10 @@ source:
     - omcpthreads-conda-fallback.patch
     - rust-result-byproducts.patch
     - omedit-qfileinfo-include.patch
-    - simrt-lean-and-mean.patch
+    - msvc-lean-and-mean.patch
     - rtclock-quadpart.patch
     - omc-msvc-isnan.patch
+    - omsimulator-iconv-link.patch
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
     #- fmilib-gnusource.patch
 
