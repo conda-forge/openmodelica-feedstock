@@ -11,6 +11,7 @@ source:
   sha256: 43aeef874b03b8704044d45074cc6e0002c84035364c63eb7259e318e971db6c
   patches:
     - omcpthreads-conda-fallback.patch
+    - rust-result-byproducts.patch
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
     #- fmilib-gnusource.patch
 
