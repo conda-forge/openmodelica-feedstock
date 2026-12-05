@@ -123,12 +123,10 @@ outputs:
       - script:
           - omc --version
           - OMSimulator --help
-          - echo 'loadFile("OMCompiler/Examples/Circle.mo"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos
-          - omc export.mos
+          - omc --export-fmu Circle.mo
           - ls Circle.fmu
           - OMSimulator Circle.fmu
-          - echo 'loadFile("OMCompiler/Examples/Circle.mo"); getErrorString(); buildModelFMU(Circle, platforms={"dynamic"}); getErrorString();' > export.mos
-          - omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos
+          - omc --export-fmu --fmuPlatforms=dynamic --fmuRuntimeDepends=modelica Circle.mo
           - ls Circle.fmu
           - OMSimulator Circle.fmu
         files:
