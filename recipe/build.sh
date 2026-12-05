@@ -17,7 +17,3 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DASIO_ROOT=${SRC_DIR}/OMSimulator/3rdParty/asio \
   -B build -S .
 cmake --build build --target install --parallel ${CPU_COUNT}
-
-# https://github.com/OpenModelica/OpenModelica/issues/16649
-test `uname` = "Linux" && rm ${PREFIX}/include/omc/omsicpp/Core/Modelica.h.gch
-test ! -f ${PREFIX}/include/omc/omsicpp/Core/Modelica.h.gch
