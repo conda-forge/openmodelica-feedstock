@@ -1,37 +1,28 @@
 context:
-  version: "1.27.2"
+  version: "1.28.0"
+  version_full: ${{ version }}-dev.beta.1
 
 recipe:
   name: openmodelica
   version: ${{ version }}
 
 source:
-  url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version }}/OpenModelica-v${{ version }}-src-with-submodules.zip
-  sha256: b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6
+  url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version_full }}/OpenModelica-v${{ version_full }}-src-with-submodules.zip
+  sha256: 43aeef874b03b8704044d45074cc6e0002c84035364c63eb7259e318e971db6c
   patches:
+    - omcpthreads-conda-fallback.patch
+    - rust-result-byproducts.patch
+    - omedit-qfileinfo-include.patch
+    - msvc-lean-and-mean.patch
+    - rtclock-quadpart.patch
+    - omc-msvc-isnan.patch
+    - omsimulator-iconv-link.patch
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
-    - fmilib-gnusource.patch
-    # Add OM_USE_SYSTEM_ZLIB option to fix stdio.h:210:7: error: expected identifier or '(' (updated to zlib 1.3.2 upstream)
-    - zlib.patch
-    # add macos/aarch64 platforms (https://github.com/robbr48/fmi4c/pull/97)
-    - fmi4c.patch
-    # boost includes (https://github.com/OpenModelica/OpenModelica/pull/15982)
-    - boost.patch
-    # SyntaxError (https://github.com/OpenModelica/OpenModelica/pull/15983)
-    - syntaxerror.patch
-    # error: no member named 'random_shuffle' in namespace 'std' (https://github.com/OpenModelica/OMCompiler-3rdParty/pull/219)
-    - random_shuffle.patch
-    # hidden symbol `XML_SetUserData' in libfmilib.a(xmlparse.c.o) is referenced by DSO (OMEdit link with Qt6WebEngine/OSG)
-    - fmil-visibility.patch
-    # ld: unknown option: --no-undefined (https://github.com/OpenModelica/OpenModelica/pull/15990)
-    - undefined.patch
-    # cc1: error: '-Werror=c23-extensions': no option '-Wc23-extensions (https://github.com/OpenModelica/OpenModelica/pull/16297)
-    - 0001-SimRT-C-Mismatching-clang-flags.patch
+    #- fmilib-gnusource.patch
 
 build:
-  number: 2
+  number: 0
   skip:
-    - win
     - osx and x86_64
 
 outputs:
@@ -43,13 +34,14 @@ outputs:
       build:
         - cmake
         - ninja
+        - rust
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
-        - ${{ compiler('fortran') }}
         - if: unix
           then:
-            - pkg-config
+            - ${{ compiler('fortran') }}
+            - pkgconf
             - autoconf
             - automake
             - make
@@ -61,19 +53,25 @@ outputs:
         - libboost-devel
         - libffi
         - libiconv
-        - readline
+        - qt6-quick3d
         - qt6-webengine
         - openscenegraph
+        - if: unix
+          then: readline
         - if: linux
           then:
             - libgl-devel
             - libegl-devel
+            - minizip
         - if: osx
           then:
             - libintl-devel
+        - if: win
+          then:
+            - pthreads-win32
     build:
       script:
-        file: build.sh
+        file: ${{ "build.bat" if win else "build.sh" }}
 
   # Compiler-only install: omc, OMSimulator and the simulation runtimes,
   # without the Qt GUI clients or java.
@@ -106,6 +104,12 @@ outputs:
         - cmake
         - make
         - zip
+        - if: win
+          then:
+            - pthreads-win32
+        - if: linux
+          then:
+            - minizip
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
@@ -115,6 +119,7 @@ outputs:
       # libomsensplugin need Qt / OpenSceneGraph).
       ignore_run_exports:
         by_name:
+          - qt6-quick3d
           - qt6-webengine
           - openscenegraph
           - libgl
@@ -125,12 +130,10 @@ outputs:
       - script:
           - omc --version
           - OMSimulator --help
-          - echo 'loadFile("OMCompiler/Examples/Circle.mo"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos
-          - omc export.mos
+          - omc --export-fmu Circle.mo
           - ls Circle.fmu
           - OMSimulator Circle.fmu
-          - echo 'loadFile("OMCompiler/Examples/Circle.mo"); getErrorString(); buildModelFMU(Circle, platforms={"dynamic"}); getErrorString();' > export.mos
-          - omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos
+          - omc --export-fmu --fmuPlatforms=dynamic --fmuRuntimeDepends=modelica Circle.mo
           - ls Circle.fmu
           - OMSimulator Circle.fmu
         files:
@@ -158,6 +161,7 @@ outputs:
       run:
         - ${{ pin_subpackage('openmodelica-omc', exact=True) }}
         - openjdk
+        - qt6-quick3d
         - qt6-webengine
         - openscenegraph
       run_constraints:
@@ -176,17 +180,17 @@ about:
     - OMCompiler/3rdParty/Cdaskr/LICENSE
     - OMCompiler/3rdParty/CMinpack/CopyrightMINPACK.txt
     - OMCompiler/3rdParty/gc/README.md
-    - OMCompiler/3rdParty/FMIL/LICENSE.md
+    - OMCompiler/3rdParty/fmi-library/LICENSE.md
     - OMCompiler/3rdParty/libffi/LICENSE
     - OMCompiler/3rdParty/libzmq/COPYING.LESSER
     - OMCompiler/3rdParty/lis-1.4.12/COPYING
     - OMCompiler/3rdParty/metis-5.1.0/LICENSE.txt
-    - OMCompiler/3rdParty/moo-0.1.0/COPYING.LESSER
+    - OMCompiler/3rdParty/moo/COPYING.LESSER
     - OMCompiler/3rdParty/open62541/open62541.txt
     - OMCompiler/3rdParty/primme-3.2.3/COPYING.txt
     - OMCompiler/3rdParty/ryu/LICENSE-Apache2
-    - OMCompiler/3rdParty/SuiteSparse-5.8.1/LICENSE.txt
-    - OMCompiler/3rdParty/sundials-5.4.0/LICENSE
+    - OMCompiler/3rdParty/SuiteSparse/LICENSE.txt
+    - OMCompiler/3rdParty/sundials/LICENSE
     - OMCompiler/3rdParty/zlib/LICENSE
   summary: The Open Source Modelica Suite
 

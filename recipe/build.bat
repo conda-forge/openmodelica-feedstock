@@ -1,0 +1,14 @@
+cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
+    -DCMAKE_BUILD_TYPE=Release ^
+    -DOM_USE_CCACHE=OFF ^
+    -DOM_OMC_ENABLE_FORTRAN=OFF ^
+    -DOM_OMC_ENABLE_MOO=OFF ^
+    -DOM_OMC_ENABLE_OPTIMIZATION=OFF ^
+    -DOM_OMSHELL_ENABLE_TERMINAL=OFF ^
+    -DOM_USE_SYSTEM_ZLIB=ON ^
+    -B build .
+if errorlevel 1 exit 1
+
+cmake --build build --target install --config Release --parallel %CPU_COUNT%
+if errorlevel 1 exit 1
+

@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] MSVC: define WIN32_LEAN_AND_MEAN globally
+
+Backport of upstream commit 33014566ed (#18626): without it,
+windows.h includes winsock.h, which clashes with the winsock2.h
+OpenModelica uses. A global definition covers every target at once
+(simrt util, omcruntime, Dynload_omc.cpp, ...), where per-target
+definitions kept missing translation units.
+
+---
+ CMakeLists.txt | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -61,6 +61,12 @@
+ SET(IS_MINGW64 ON)
+ endif(MINGW)
+ 
++# Without it, windows.h includes winsock.h, which clashes with the winsock2.h
++# OpenModelica uses. xwin-toolchain.cmake sets it for the cross build.
++if(MSVC AND NOT CMAKE_CROSSCOMPILING)
++  add_compile_definitions(WIN32_LEAN_AND_MEAN)
++endif()
++
+ omc_add_to_report(CMAKE_VERSION)
+ # Add the compiler ids to the report for convenience.
+ omc_add_to_report(CMAKE_C_COMPILER_ID)

@@ -10,8 +10,8 @@ Subject: [PATCH] FMIL: Drop _GNU_SOURCE define
 
 diff --git a/FMIL/CMakeLists.txt b/FMIL/CMakeLists.txt
 index f7372bf20..ac5250a5b 100644
---- a/OMCompiler/3rdParty/FMIL/CMakeLists.txt
-+++ b/OMCompiler/3rdParty/FMIL/CMakeLists.txt
+--- a/OMCompiler/3rdParty/fmi-library/CMakeLists.txt
++++ b/OMCompiler/3rdParty/fmi-library/CMakeLists.txt
 @@ -283,10 +283,6 @@ endif()
  if(FMILIB_BUILD_SHARED_LIB)
  	add_library(fmilib_shared SHARED ${FMILIB_SHARED_SRC})
@@ -25,8 +25,8 @@ index f7372bf20..ac5250a5b 100644
  endif()
 diff --git a/FMIL/Config.cmake/jmutil.cmake b/FMIL/Config.cmake/jmutil.cmake
 index 0cce2f7ca..f329f6f48 100644
---- a/OMCompiler/3rdParty/FMIL/Config.cmake/jmutil.cmake
-+++ b/OMCompiler/3rdParty/FMIL/Config.cmake/jmutil.cmake
+--- a/OMCompiler/3rdParty/fmi-library/Config.cmake/jmutil.cmake
++++ b/OMCompiler/3rdParty/fmi-library/Config.cmake/jmutil.cmake
 @@ -63,7 +63,6 @@ endif(CYGWIN)
  target_link_libraries(jmutils c99snprintf)
  

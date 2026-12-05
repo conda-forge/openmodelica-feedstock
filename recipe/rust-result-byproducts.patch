@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] rust_result_reader: declare the import library as BYPRODUCTS
+
+The cargo build also produces the import library (omc_result.dll.lib
+with MSVC), which SimulationRuntimeC.dll links. Without BYPRODUCTS
+ninja has no rule to make it. Already fixed upstream.
+
+---
+ OMCompiler/Compiler/.cmake/rust_result_reader.cmake | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/OMCompiler/Compiler/.cmake/rust_result_reader.cmake b/OMCompiler/Compiler/.cmake/rust_result_reader.cmake
+--- a/OMCompiler/Compiler/.cmake/rust_result_reader.cmake
++++ b/OMCompiler/Compiler/.cmake/rust_result_reader.cmake
+@@ -43,6 +43,7 @@
+        ${CMAKE_CURRENT_SOURCE_DIR}/OMCompiler/Compiler/OpenModelica.rs/openmodelica_wasi/src/*.rs)
+   add_custom_command(
+     OUTPUT ${_lib}
++    BYPRODUCTS ${_implib}
+     WORKING_DIRECTORY ${_workspace}
+     ${OMC_JOB_SERVER_AWARE}
+     COMMAND ${_env} ${CARGO_EXECUTABLE} ${_cargo_cmd} --release --target-dir ${_target_dir} ${_target_flag} -p openmodelica_result_capi

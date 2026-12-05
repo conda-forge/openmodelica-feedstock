@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] rtclock: set QuadPart instead of casting to the union type
+
+Backport of upstream commit 33014566ed (#18626): MSVC does not compile
+a cast to a union type (LARGE_INTEGER), so assign the QuadPart member
+directly. Equivalent on GCC/MinGW, where the cast only existed to dodge
+-Wpedantic.
+
+---
+ OMCompiler/SimulationRuntime/c/util/rtclock.c | 29 ++++-----------------
+ 1 file changed, 4 insertions(+), 25 deletions(-)
+
+diff --git a/OMCompiler/SimulationRuntime/c/util/rtclock.c b/OMCompiler/SimulationRuntime/c/util/rtclock.c
+--- a/OMCompiler/SimulationRuntime/c/util/rtclock.c
++++ b/OMCompiler/SimulationRuntime/c/util/rtclock.c
+@@ -207,14 +207,7 @@
+   } else {
+     tock_tp.QuadPart = RDTSC();
+   }
+-#if defined(__MINGW32__) // error: ISO C forbids casts to union type [-Wpedantic]
+-#pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wpedantic"
+-#endif
+-  diff_tp = (rtclock_t)(tock_tp.QuadPart - tick_tp[ix].QuadPart);
+-#if defined(__MINGW32__)
+-#pragma GCC diagnostic pop
+-#endif
++  diff_tp.QuadPart = tock_tp.QuadPart - tick_tp[ix].QuadPart;
+   return rtclock_compensated_value(diff_tp);
+ }
+ 
+@@ -241,14 +234,7 @@
+   } else {
+     tock_tp.QuadPart = RDTSC();
+   }
+-#if defined(__MINGW32__) // error: ISO C forbids casts to union type [-Wpedantic]
+-#pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wpedantic"
+-#endif
+-  diff_tp = (rtclock_t)(tock_tp.QuadPart - tick_tp[ix].QuadPart);
+-#if defined(__MINGW32__)
+-#pragma GCC diagnostic pop
+-#endif
++  diff_tp.QuadPart = tock_tp.QuadPart - tick_tp[ix].QuadPart;
+   acc_tp[ix].QuadPart += diff_tp.QuadPart;
+   return rtclock_compensated_value(diff_tp);
+ }
+@@ -291,14 +277,7 @@
+   rtclock_t diff_tp;
+   rtclock_t tock_tp;
+   QueryPerformanceCounter(&tock_tp);
+-#if defined(__MINGW32__) // error: ISO C forbids casts to union type [-Wpedantic]
+-#pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wpedantic"
+-#endif
+-  diff_tp = (rtclock_t)(tock_tp.QuadPart - tick_tp->QuadPart);
+-#if defined(__MINGW32__)
+-#pragma GCC diagnostic pop
+-#endif
++  diff_tp.QuadPart = tock_tp.QuadPart - tick_tp->QuadPart;
+   return rtclock_compensated_value(diff_tp);
+ }
+ 
+@@ -309,14 +288,7 @@
+     rtclock_t diff_tp;
+     rtclock_t tock_tp;
+     tock_tp.QuadPart = RDTSC();
+-#if defined(__MINGW32__) // error: ISO C forbids casts to union type [-Wpedantic]
+-#pragma GCC diagnostic push
+-#pragma GCC diagnostic ignored "-Wpedantic"
+-#endif
+-    diff_tp = (rtclock_t)(tock_tp.QuadPart - tick_tp->QuadPart);
+-#if defined(__MINGW32__)
+-#pragma GCC diagnostic pop
+-#endif
++    diff_tp.QuadPart = tock_tp.QuadPart - tick_tp->QuadPart;
+     return rtclock_compensated_value(diff_tp);
+   }
+ }
