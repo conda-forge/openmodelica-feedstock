@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] simrt util: define WIN32_LEAN_AND_MEAN like the runtime lib
+
+OpenModelicaRuntimeC carries PUBLIC WIN32_LEAN_AND_MEAN so that
+windows.h does not drag in winsock.h (winsock2.h is used instead),
+but the util OBJECT libraries compiling e.g. rtclock.c never receive
+it, breaking native MSVC builds with struct redefinitions.
+
+---
+ OMCompiler/SimulationRuntime/c/util/CMakeLists.txt | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/OMCompiler/SimulationRuntime/c/util/CMakeLists.txt b/OMCompiler/SimulationRuntime/c/util/CMakeLists.txt
+--- a/OMCompiler/SimulationRuntime/c/util/CMakeLists.txt
++++ b/OMCompiler/SimulationRuntime/c/util/CMakeLists.txt
+@@ -102,6 +102,11 @@
+   PUBLIC omc::simrt::runtime::headers
+ )
+ 
++# As on OpenModelicaRuntimeC: windows.h must not drag in winsock.h, since
++# some sources (e.g. rtclock.c via omc_msvc.h) use winsock2.h, and the two
++# cannot be mixed.
++target_compile_definitions(OpenModelicaRuntimeCUtil PUBLIC WIN32_LEAN_AND_MEAN)
++
+ if(MINGW)
+   target_link_libraries(OpenModelicaRuntimeCUtil PUBLIC regex)
+ elseif(MSVC)
+@@ -125,6 +130,9 @@
+ 
+   add_library(OpenModelicaRuntimeCUtilMMC OBJECT ${OMC_SIMRT_UTIL_SOURCES_MMC})
+   add_library(omc::mmc::util ALIAS OpenModelicaRuntimeCUtilMMC)
++  # Same winsock.h exclusion as above: the MMC objects compile the
++  # same sources (e.g. rtclock.c).
++  target_compile_definitions(OpenModelicaRuntimeCUtilMMC PUBLIC WIN32_LEAN_AND_MEAN)
+   target_compile_definitions(OpenModelicaRuntimeCUtilMMC PUBLIC OMC_METAMODELICA_RUNTIME=1)
+   set_target_properties(OpenModelicaRuntimeCUtilMMC PROPERTIES POSITION_INDEPENDENT_CODE ON)
+   target_include_directories(OpenModelicaRuntimeCUtilMMC PUBLIC

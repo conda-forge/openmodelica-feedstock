@@ -13,6 +13,7 @@ source:
     - omcpthreads-conda-fallback.patch
     - rust-result-byproducts.patch
     - omedit-qfileinfo-include.patch
+    - simrt-lean-and-mean.patch
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
     #- fmilib-gnusource.patch
 
