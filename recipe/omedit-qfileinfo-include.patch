@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] OMEdit: Fix missing QFileInfo include
+
+Backport of upstream commit 6458d67d68: newer Qt no longer provides
+QFileInfo transitively, breaking the build with 'incomplete type'
+errors.
+
+---
+ OMEdit/OMEditLIB/CrashReport/CrashReportDialog.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/OMEdit/OMEditLIB/CrashReport/CrashReportDialog.cpp b/OMEdit/OMEditLIB/CrashReport/CrashReportDialog.cpp
+--- a/OMEdit/OMEditLIB/CrashReport/CrashReportDialog.cpp
++++ b/OMEdit/OMEditLIB/CrashReport/CrashReportDialog.cpp
+@@ -45,6 +45,7 @@
+ 
+ #include <QGridLayout>
+ #include <QMessageBox>
++#include <QFileInfo>
+ 
+ /*!
+  * \class CrashReportDialog
