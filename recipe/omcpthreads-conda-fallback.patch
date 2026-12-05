@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] OMCPThreads: fall back without pthreads config package
+
+vcpkg (used by upstream CI) ships a pthreads CMake config package.
+conda-forge only provides headers + import library (pthreads-win32),
+so locate both explicitly and expose the same PThreads4W::PThreads4W
+target name. A real (UNKNOWN IMPORTED) library is required: consumers
+use $<TARGET_LINKER_FILE:PThreads4W::PThreads4W> for the Rust link.
+
+---
+ cmake/OMCPThreads.cmake | 20 +++++++++++++++++++-
+ 1 file changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/cmake/OMCPThreads.cmake b/cmake/OMCPThreads.cmake
+--- a/cmake/OMCPThreads.cmake
++++ b/cmake/OMCPThreads.cmake
+@@ -11,7 +11,26 @@
+ 
+ 
+ if(MSVC)
+-  find_package(pthreads CONFIG REQUIRED)
++  # vcpkg and the windows-deps bootstrap ship a pthreads CMake config;
++  # conda-forge only provides headers + import library (pthreads-win32),
++  # so locate both explicitly and expose the same target name. A real
++  # (UNKNOWN IMPORTED) library is required: consumers use
++  # $<TARGET_LINKER_FILE:PThreads4W::PThreads4W> for the Rust link.
++  find_package(pthreads CONFIG QUIET)
++  if(NOT pthreads_FOUND)
++    find_path(PThreads4W_INCLUDE_DIR NAMES pthread.h REQUIRED
++      DOC "PThreads4W include directory")
++    find_library(PThreads4W_LIBRARY
++      NAMES pthreadVC3 pthreadVC2 pthread pthreads
++      DOC "PThreads4W import library")
++    if(NOT PThreads4W_LIBRARY)
++      message(FATAL_ERROR "PThreads4W import library not found.")
++    endif()
++    add_library(PThreads4W::PThreads4W UNKNOWN IMPORTED GLOBAL)
++    set_target_properties(PThreads4W::PThreads4W PROPERTIES
++      IMPORTED_LOCATION "${PThreads4W_LIBRARY}"
++      INTERFACE_INCLUDE_DIRECTORIES "${PThreads4W_INCLUDE_DIR}")
++  endif()
+   add_library(OMCPThreads INTERFACE)
+   target_link_libraries(OMCPThreads INTERFACE PThreads4W::PThreads4W)
+ else()
