@@ -60,6 +60,7 @@ outputs:
             - make
       host:
         - openjdk
+        - asio
         - llvmdev
         - libblas
         - liblapack
