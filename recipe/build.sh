@@ -14,6 +14,7 @@ rustup default stable
 
 # rust needs cc
 ln -s $BUILD_PREFIX/bin/${CC} $BUILD_PREFIX/bin/cc
+export RUSTFLAGS="${RUSTFLAGS-} -L native=${PREFIX}/lib"
 
 git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
 cd OpenModelica
