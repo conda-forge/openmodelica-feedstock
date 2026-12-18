@@ -17,3 +17,10 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DASIO_ROOT=${SRC_DIR}/OMSimulator/3rdParty/asio \
   -B build -S .
 cmake --build build --target install --parallel ${CPU_COUNT}
+
+# Bundled 3rdParty leftovers that collide with real packages (mirrors AUR
+# package()): the static libs stay under lib/.../omc, only the top-level
+# headers/configs/docs go. Scoped to share/cmake/ZeroMQ: $PREFIX/share/cmake
+# itself belongs to cmake.
+rm -r "${PREFIX}/share/zmq" "${PREFIX}/share/cminpack" \
+  "${PREFIX}/include/cminpack-1" "${PREFIX}/share/cmake/ZeroMQ"
