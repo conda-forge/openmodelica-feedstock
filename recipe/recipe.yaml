@@ -42,7 +42,6 @@ outputs:
       build:
         - cmake
         - ninja
-        - rust
         - clang
         - clangxx
         - lld

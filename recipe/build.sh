@@ -2,9 +2,18 @@
 
 set -x
 
+# The omc Rust workspace needs the pinned nightly toolchain
+export RUSTUP_HOME="$PWD/rustup-home"
+export CARGO_HOME="$PWD/cargo-home"
+export RUSTUP_AUTO_SELF_UPDATE=disable
+export RUSTUP_INIT_SKIP_PATH_CHECK=yes
+export PATH="$CARGO_HOME/bin:$PATH"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
+# the proxy needs a default stable to run because rust-toolchain.toml is absent
+rustup default stable
+
 git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
 cd OpenModelica
-
 cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_CCACHE=OFF \
   -DOM_USE_SYSTEM_ZLIB=ON \
