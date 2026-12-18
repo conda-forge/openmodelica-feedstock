@@ -49,7 +49,7 @@ outputs:
         - ${{ compiler('fortran') }}
         - if: unix
           then:
-            - pkg-config
+            - pkgconf
             - autoconf
             - automake
             - make
