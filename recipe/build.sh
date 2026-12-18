@@ -12,6 +12,9 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-mod
 # the proxy needs a default stable to run because rust-toolchain.toml is absent
 rustup default stable
 
+# rust needs cc
+ln -s $BUILD_PREFIX/bin/${CC} $BUILD_PREFIX/bin/cc
+
 git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
 cd OpenModelica
 cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
