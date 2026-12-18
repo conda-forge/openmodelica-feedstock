@@ -43,6 +43,11 @@ outputs:
         - cmake
         - ninja
         - rust
+        - clang
+        - clangxx
+        - lld
+        - llvm-tools
+        - llvmdev
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
@@ -55,6 +60,7 @@ outputs:
             - make
       host:
         - openjdk
+        - llvmdev
         - libblas
         - liblapack
         - libcurl
