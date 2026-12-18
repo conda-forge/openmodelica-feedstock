@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: conda-forge feedstock
+Date: Fri, 5 Dec 2026 12:00:00 +0000
+Subject: [PATCH] OMSimulatorLib: link Iconv for the static xerces
+
+The vendored static xerces binds iconv in its IconvGNU transcoder. With GNU
+libiconv headers (conda) those calls become libiconv(), needing libiconv.so
+at runtime. Name it explicitly: --allow-shlib-undefined lets the missing
+DT_NEEDED slide through to a dlopen failure otherwise. (The link has to live
+on the consumer: xerces-c itself already uses plain-signature links, which
+cannot be mixed with keyword signatures on one target.)
+
+---
+ OMSimulator/src/OMSimulatorLib/CMakeLists.txt | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/OMSimulator/src/OMSimulatorLib/CMakeLists.txt b/OMSimulator/src/OMSimulatorLib/CMakeLists.txt
+--- a/OMSimulator/src/OMSimulatorLib/CMakeLists.txt
++++ b/OMSimulator/src/OMSimulatorLib/CMakeLists.txt
+@@ -134,6 +134,15 @@
+                           oms::3rd::xerces
+                           oms::3rd::libzip)
+ 
++# The vendored static xerces binds iconv in its IconvGNU transcoder. With GNU
++# libiconv headers (conda) those calls become libiconv(), needing libiconv.so
++# at runtime. Name it explicitly: --allow-shlib-undefined lets the missing
++# DT_NEEDED slide through to a dlopen failure otherwise.
++find_package(Iconv QUIET)
++if(Iconv_FOUND)
++  target_link_libraries(OMSimulatorLib PUBLIC Iconv::Iconv)
++endif()
++
+ target_link_libraries(OMSimulatorLib PUBLIC ${CMAKE_DL_LIBS} ${CMAKE_THREAD_LIBS_INIT})
+ 
+ if(MINGW)
+@@ -174,6 +183,10 @@
+ 
+ target_link_libraries(OMSimulatorLib_static PUBLIC ${CMAKE_DL_LIBS} ${CMAKE_THREAD_LIBS_INIT})
+ 
++if(Iconv_FOUND)
++  target_link_libraries(OMSimulatorLib_static PUBLIC Iconv::Iconv)
++endif()
++
+ if(WIN32)
+   target_link_libraries(OMSimulatorLib_static PUBLIC ws2_32)
+ endif()
