@@ -1,6 +1,6 @@
 context:
   version: "1.28.0"
-  version_full: ${{ version }}-dev.beta.1
+  version_full: ${{ version }}-dev.beta.2
 
 recipe:
   name: openmodelica
@@ -8,11 +8,7 @@ recipe:
 
 source:
   url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version_full }}/OpenModelica-v${{ version_full }}-src-with-submodules.zip
-  sha256: 43aeef874b03b8704044d45074cc6e0002c84035364c63eb7259e318e971db6c
-  patches:
-    - rust-result-byproducts.patch
-    - omedit-qfileinfo-include.patch
-    - omsimulator-iconv-link.patch
+  sha256: 5f997a39f6d9a694c7ad9e47b7197d5b48a2148d7e3fbfbce3d4d81cdf1c5bcc 
 
 build:
   number: 0
