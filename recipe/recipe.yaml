@@ -117,6 +117,9 @@ outputs:
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
+        # libOpenModelicaCompiler.so needs libLLVM.so.23.1 at runtime, but
+        # libllvm23 declares no run_exports, so it is not picked up automatically.
+        - ${{ pin_compatible('libllvm23') }}
       # run exports are inherited from staging; drop the pins that only the
       # excluded GUI files above link against (verified with readelf: only
       # OMEdit/OMNotebook/OMPlot/OMShell plus libOMPlotLib/libomqwt/
