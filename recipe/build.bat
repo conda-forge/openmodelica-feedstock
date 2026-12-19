@@ -11,6 +11,7 @@ cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -DOM_USE_SYSTEM_ZLIB=ON ^
     -DRUST_OMC_DOWNLOAD_WASI_BUILTINS=ON ^
     -DOM_OMSHELL_ENABLE_TERMINAL=OFF ^
+    -DOM_UNITY_BUILD=ON ^
     -B build .
 if errorlevel 1 exit 1
 
