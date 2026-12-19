@@ -2,6 +2,7 @@ set "OMDEV=%LIBRARY_PREFIX%"
 set "MSYSTEM_PREFIX=%LIBRARY_PREFIX%"
 
 git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
+if errorlevel 1 exit 1
 cd OpenModelica
 
 cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
