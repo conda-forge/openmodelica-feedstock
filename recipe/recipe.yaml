@@ -61,6 +61,7 @@ outputs:
         - openjdk
         - asio
         - llvmdev
+        - libllvm23
         - libblas
         - liblapack
         - libcurl
