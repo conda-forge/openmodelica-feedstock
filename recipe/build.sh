@@ -17,12 +17,10 @@ ln -s $BUILD_PREFIX/bin/${CC} $BUILD_PREFIX/bin/cc
 export RUSTFLAGS="${RUSTFLAGS-} -L native=${PREFIX}/lib"
 if [ "$(uname -s)" = "Linux" ]; then
   # ld does not search -L dirs for transitive DT_NEEDED, and conda's --sysroot
-  # rewrites the .so's absolute RUNPATH; rpath-link is not sysroot-prefixed.
-  # Scoped to the host target so wasm32 links (rust-lld) never see it.
-  _rust_host=$(rustc -vV | sed -n 's/^host: //p')
-  _rust_host_env=$(printf '%s' "$_rust_host" | tr '-' '_' | tr '[:lower:]' '[:upper:]')
-  eval "CARGO_TARGET_${_rust_host_env}_RUSTFLAGS=\"\${CARGO_TARGET_${_rust_host_env}_RUSTFLAGS-} -C link-arg=-Wl,-rpath-link,${PREFIX}/lib\""
-  eval "export CARGO_TARGET_${_rust_host_env}_RUSTFLAGS"
+  # rewrites the .so's absolute RUNPATH. LD_LIBRARY_PATH is searched as-is.
+  # (A CARGO_TARGET_<host>_RUSTFLAGS rpath-link would be shadowed by RUSTFLAGS
+  # above, which cargo prefers, and a global one would break wasm32 links.)
+  export LD_LIBRARY_PATH="${PREFIX}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
 
 git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
