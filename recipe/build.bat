@@ -1,6 +1,20 @@
 set "OMDEV=%LIBRARY_PREFIX%"
 set "MSYSTEM_PREFIX=%LIBRARY_PREFIX%"
 
+:: The omc Rust workspace needs the pinned nightly toolchain
+set "RUSTUP_HOME=%CD%\rustup-home"
+set "CARGO_HOME=%CD%\cargo-home"
+set "RUSTUP_AUTO_SELF_UPDATE=disable"
+set "RUSTUP_INIT_SKIP_PATH_CHECK=yes"
+set "PATH=%CARGO_HOME%\bin;%PATH%"
+curl.exe --proto "=https" --tlsv1.2 -sSfL -o "%CD%\rustup-init.exe" https://win.rustup.rs/x86_64
+if errorlevel 1 exit 1
+"%CD%\rustup-init.exe" -y --no-modify-path --profile minimal --default-toolchain none
+if errorlevel 1 exit 1
+:: the proxy needs a default stable to run because rust-toolchain.toml is absent
+rustup default stable
+if errorlevel 1 exit 1
+
 git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
 if errorlevel 1 exit 1
 cd OpenModelica
