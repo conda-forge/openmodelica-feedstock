@@ -1,5 +1,5 @@
 context:
-  version: "1.27.2"
+  version: "1.28.0"
 
 recipe:
   name: openmodelica
@@ -7,7 +7,7 @@ recipe:
 
 source:
   url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version }}/OpenModelica-v${{ version }}-src-with-submodules.zip
-  sha256: b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6
+  sha256: 9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647
   patches:
     # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)
     - fmilib-gnusource.patch
@@ -29,7 +29,7 @@ source:
     - 0001-SimRT-C-Mismatching-clang-flags.patch
 
 build:
-  number: 2
+  number: 0
   skip:
     - win
     - osx and x86_64
