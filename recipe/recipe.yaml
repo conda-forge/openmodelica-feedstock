@@ -37,7 +37,6 @@ outputs:
             - make
       host:
         - openjdk
-        - hdf5
         - libblas
         - liblapack
         - libcurl
