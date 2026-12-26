@@ -20,6 +20,8 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_MACOS_APP_BUNDLE=OFF \
   -DASIO_ROOT=${SRC_DIR}/OMSimulator/3rdParty/asio \
   -B build -S .
+cmake --build build --target fmilib --parallel 1 --verbose
+exit 1
 cmake --build build --target install --parallel 1 --verbose
 
 # Bundled 3rdParty leftovers that collide with real packages (mirrors AUR
