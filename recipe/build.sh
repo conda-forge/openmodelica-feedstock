@@ -9,6 +9,10 @@ export LDFLAGS=`echo "${LDFLAGS}" | sed "s|-Wl,-dead_strip_dylibs||g"`
 # OMC_LAPACK_LINK hand-off is Windows-only upstream).
 export LIBRARY_PATH="${PREFIX}/lib${LIBRARY_PATH:+:${LIBRARY_PATH}}"
 
+# FMIL
+cmake ${CMAKE_ARGS} -G "Ninja" -LAH -DFMILIB_GENERATE_DOXYGEN_DOC=OFF -DFMILIB_BUILD_TESTS=OFF -DFMILIB_BUILD_SHARED_LIB=OFF -DFMILIB_SYSTEM_EXPAT=OFF -DFMILIB_SYSTEM_MINIZIP=OFF -DFMILIB_EXPAT_AS_SUBPROJECT=ON -B build_fmil -S OMCompiler/3rdParty/fmi-library/
+cmake --build build_fmil --parallel 1 --verbose
+
 cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_CCACHE=OFF \
   -DOM_USE_SYSTEM_LIBFFI=ON \
