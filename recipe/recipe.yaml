@@ -42,8 +42,6 @@ outputs:
         - libcurl
         - libffi
         - libiconv
-        - expat
-        - zlib
         - qt6-quick3d
         - qt6-webengine
         - qwt
