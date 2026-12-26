@@ -51,7 +51,9 @@ outputs:
           then:
             - libgl-devel
             - libegl-devel
+            - expat
             - minizip
+            - zlib
         - if: osx
           then:
             - libintl-devel
