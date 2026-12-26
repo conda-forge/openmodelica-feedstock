@@ -15,8 +15,6 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_SYSTEM_QWT=ON \
   -DOM_MACOS_APP_BUNDLE=OFF \
   -DASIO_ROOT=${SRC_DIR}/OMSimulator/3rdParty/asio \
-  -DCMAKE_C_FLAGS_RELEASE="-O2 -fno-tree-vectorize -DNDEBUG" \
-  -DCMAKE_CXX_FLAGS_RELEASE="-O2 -fno-tree-vectorize -DNDEBUG" \
   -B build -S .
 cmake --build build --target install --parallel 1 --verbose
 
