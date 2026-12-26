@@ -11,6 +11,7 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
   -DOM_USE_SYSTEM_MINIZIP=ON \
   -DOM_USE_SYSTEM_EXPAT=ON \
   -DOM_USE_SYSTEM_LIBFFI=ON \
+  -DOM_USE_SYSTEM_ZMQ=ON \
   -DOM_USE_SYSTEM_QWT=ON \
   -DOM_MACOS_APP_BUNDLE=OFF \
   -DASIO_ROOT=${SRC_DIR}/OMSimulator/3rdParty/asio \
@@ -18,5 +19,4 @@ cmake ${CMAKE_ARGS} -G "Ninja" -LAH \
 cmake --build build --target install --parallel ${CPU_COUNT}
 
 # cleanup conflicting bundled 3rdParty leftovers
-rm -r "${PREFIX}/share/zmq" "${PREFIX}/share/cmake/ZeroMQ"
 rm -r "${PREFIX}/share/cminpack" "${PREFIX}/include/cminpack-1"

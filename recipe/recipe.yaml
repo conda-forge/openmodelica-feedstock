@@ -46,6 +46,7 @@ outputs:
         - expat
         - minizip
         - zlib
+        - zeromq
         - qt6-quick3d
         - qt6-webengine
         - qwt
