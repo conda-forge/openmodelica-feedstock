@@ -32,9 +32,6 @@ outputs:
           then:
             - ${{ compiler('fortran') }}
             - pkgconf
-            - autoconf
-            - automake
-            - make
       host:
         - openjdk
         - hdf5
