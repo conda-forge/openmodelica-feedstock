@@ -1,6 +1,8 @@
 #!/bin/sh
 
 set -x
+git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
+cd OpenModelica
 
 # cargo links cannot resolve -lblas/-llapack from the conda host prefix
 export LIBRARY_PATH="${PREFIX}/lib${LIBRARY_PATH:+:${LIBRARY_PATH}}"

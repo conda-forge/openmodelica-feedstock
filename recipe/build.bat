@@ -1,3 +1,7 @@
+git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
+if errorlevel 1 exit 1
+cd OpenModelica
+
 :: The omc Rust workspace needs the pinned nightly toolchain
 set "RUSTUP_HOME=%CD%\rustup-home"
 set "CARGO_HOME=%CD%\cargo-home"
