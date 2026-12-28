@@ -12,7 +12,7 @@ source:
     - 0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch
 
 build:
-  number: 1
+  number: 2
   skip:
     - win
     - osx and x86_64
@@ -68,23 +68,31 @@ outputs:
       files:
         include:
           - bin/**
-          - doc/**
           - etc/**
           - include/**
           - lib/**
           - share/**
         exclude:
-          # GUI clients and their private libs/data
+          # GUI clients, their private libs and data
           - bin/OMEdit
           - bin/OMNotebook
           - bin/OMPlot
           - bin/OMShell
-          - lib/omc/libOMPlotLib.so
-          - lib/omc/libomqwt.so*
-          - lib/omc/libomsensplugin.so
+          - bin/OMSimulatorGui
+          - lib/omc/libOMPlotLib.*
+          - lib/omc/libomqwt.*
+          - lib/omc/libomsensplugin.*
+          - lib/*/omc/libOMPlotLib.*
+          - lib/*/omc/libomqwt.*
+          - lib/*/omc/libomsensplugin.*
           - share/omedit/**
           - share/omnotebook/**
+          - share/omplot/**
           - share/omshell/**
+          - share/man/man1/OMEdit.1.gz
+          - share/man/man1/OMNotebook.1.gz
+          - share/man/man1/OMPlot.1.gz
+          - share/man/man1/OMShell.1.gz
     requirements:
       run:
         - cmake
@@ -103,6 +111,7 @@ outputs:
         by_name:
           - qt6-quick3d
           - qt6-webengine
+          - qwt
           - libgl
           - libegl
       run_constraints:
@@ -134,18 +143,30 @@ outputs:
         - bin/OMNotebook
         - bin/OMPlot
         - bin/OMShell
-        - lib/omc/libOMPlotLib.so
-        - lib/omc/libomqwt.so*
-        - lib/omc/libomsensplugin.so
+        - bin/OMSimulatorGui
+        - lib/omc/libOMPlotLib.*
+        - lib/omc/libomqwt.*
+        - lib/omc/libomsensplugin.*
+        - lib/*/omc/libOMPlotLib.*
+        - lib/*/omc/libomqwt.*
+        - lib/*/omc/libomsensplugin.*
         - share/omedit/**
         - share/omnotebook/**
+        - share/omplot/**
         - share/omshell/**
+        - share/man/man1/OMEdit.1.gz
+        - share/man/man1/OMNotebook.1.gz
+        - share/man/man1/OMPlot.1.gz
+        - share/man/man1/OMShell.1.gz
     requirements:
       run:
         - ${{ pin_subpackage('openmodelica-omc', exact=True) }}
         - openjdk
         - qt6-quick3d
         - qt6-webengine
+        - qwt
+        - python
+        - pyside6
       run_constraints:
         - omcompiler <0
     tests:
