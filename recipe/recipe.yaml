@@ -14,7 +14,6 @@ source:
 build:
   number: 2
   skip:
-    - win
     - osx and x86_64
 
 outputs:
@@ -24,7 +23,10 @@ outputs:
       build:
         - cmake
         - ninja
-        - rust
+        - clang
+        - clangxx
+        - lld
+        - llvm-tools
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
@@ -32,14 +34,17 @@ outputs:
           then:
             - ${{ compiler('fortran') }}
             - pkgconf
+            - make
       host:
         - openjdk
+        - llvmdev
+        - libllvm23
         - hdf5
         - libblas
         - liblapack
         - libcurl
-        - libffi
         - libiconv
+        - cminpack
         - expat
         - minizip
         - zlib
@@ -72,6 +77,11 @@ outputs:
           - include/**
           - lib/**
           - share/**
+          # Windows installs under Library/
+          - Library/bin/**
+          - Library/include/**
+          - Library/lib/**
+          - Library/share/**
         exclude:
           # GUI clients, their private libs and data
           - bin/OMEdit
@@ -93,16 +103,43 @@ outputs:
           - share/man/man1/OMNotebook.1.gz
           - share/man/man1/OMPlot.1.gz
           - share/man/man1/OMShell.1.gz
+          # Windows: Library/ prefix, .exe/.dll names
+          - Library/bin/OMEdit*
+          - Library/bin/OMNotebook*
+          - Library/bin/OMPlot*
+          - Library/bin/OMShell*
+          - Library/bin/OMSimulatorGui*
+          - Library/bin/omsensplugin*
+          # upstream installs lld.exe as an absolute symlink into the build prefix
+          - Library/bin/lld.exe
+          - Library/lib/*/omc/OMPlotLib*
+          - Library/lib/*/omc/libOMPlotLib*
+          - Library/lib/*/omc/libomqwt*
+          - Library/lib/*/omc/omsensplugin*
+          - Library/share/omedit/**
+          - Library/share/omnotebook/**
+          - Library/share/omplot/**
+          - Library/share/omshell/**
+          - Library/share/man/man1/OMEdit.1.gz
+          - Library/share/man/man1/OMNotebook.1.gz
+          - Library/share/man/man1/OMPlot.1.gz
+          - Library/share/man/man1/OMShell.1.gz
     requirements:
       run:
         - cmake
         - make
-        - zip
         - python
         - lxml
+        - if: unix
+          then: zip
+        # bundled lld.exe is an absolute symlink into the build prefix and
+        # cannot be packaged on Windows; take it from the lld package instead
+        - if: win
+          then: lld
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
+        - ${{ pin_compatible('libllvm23') }}
       # drop GUI-only pinnings inherited from staging
       ignore_run_exports:
         by_name:
@@ -117,15 +154,36 @@ outputs:
       - script:
           - omc --version
           - OMSimulator --help
+          # default C backend
           - omc --export-fmu OMCompiler/Examples/Circle.mo
           - cmake -E md5sum Circle.fmu
           - OMSimulator Circle.fmu
+          # dynamic library variant
           - omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo
           - cmake -E md5sum Circle.fmu
           - OMSimulator Circle.fmu
-          - omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo
+          # Cranelift backend compiles natively in omc (no C compiler, no zip);
+          - omc --export-fmu --simCodeTarget=cranelift OMCompiler/Examples/Circle.mo
           - cmake -E md5sum Circle.fmu
           - OMSimulator Circle.fmu
+          # llvm backend
+          - omc --export-fmu --simCodeTarget=llvm OMCompiler/Examples/Circle.mo
+          - cmake -E md5sum Circle.fmu
+          - OMSimulator Circle.fmu
+          # C+Rust backend
+          - omc --export-fmu --simCodeTarget=C+Rust OMCompiler/Examples/Circle.mo
+          - cmake -E md5sum Circle.fmu
+          - OMSimulator Circle.fmu
+          # C.new backend
+          - omc --export-fmu --simCodeTarget=C.new OMCompiler/Examples/Circle.mo
+          - cmake -E md5sum Circle.fmu
+          - OMSimulator Circle.fmu
+          # Cpp FMU export uses the legacy Makefile template (literal `zip -r`);
+          - if: unix
+            then:
+              - omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo
+              - cmake -E md5sum Circle.fmu
+              - OMSimulator Circle.fmu
         files:
           source:
             - OMCompiler/Examples/Circle.mo
@@ -155,6 +213,25 @@ outputs:
         - share/man/man1/OMNotebook.1.gz
         - share/man/man1/OMPlot.1.gz
         - share/man/man1/OMShell.1.gz
+        # Windows: Library/ prefix, .exe/.dll names
+        - Library/bin/OMEdit*
+        - Library/bin/OMNotebook*
+        - Library/bin/OMPlot*
+        - Library/bin/OMShell*
+        - Library/bin/OMSimulatorGui*
+        - Library/bin/omsensplugin*
+        - Library/lib/*/omc/OMPlotLib*
+        - Library/lib/*/omc/libOMPlotLib*
+        - Library/lib/*/omc/libomqwt*
+        - Library/lib/*/omc/omsensplugin*
+        - Library/share/omedit/**
+        - Library/share/omnotebook/**
+        - Library/share/omplot/**
+        - Library/share/omshell/**
+        - Library/share/man/man1/OMEdit.1.gz
+        - Library/share/man/man1/OMNotebook.1.gz
+        - Library/share/man/man1/OMPlot.1.gz
+        - Library/share/man/man1/OMShell.1.gz
     requirements:
       run:
         - ${{ pin_subpackage('openmodelica-omc', exact=True) }}
