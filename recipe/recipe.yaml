@@ -100,9 +100,6 @@ outputs:
         - zip
         - python
         - lxml
-        - if: linux
-          then:
-            - minizip
         - ${{ stdlib('c') }}
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
@@ -167,8 +164,6 @@ outputs:
         - qwt
         - python
         - pyside6
-      run_constraints:
-        - omcompiler <0
     tests:
       - script:
           - OMEdit --help
