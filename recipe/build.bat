@@ -1,3 +1,7 @@
+git clone --depth 1 --recursive https://github.com/OpenModelica/OpenModelica.git
+if errorlevel 1 exit 1
+cd OpenModelica
+
 :: The omc Rust workspace needs the pinned nightly toolchain
 set "RUSTUP_HOME=%CD%\rustup-home"
 set "CARGO_HOME=%CD%\cargo-home"
@@ -15,7 +19,11 @@ if errorlevel 1 exit 1
 cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -DCMAKE_BUILD_TYPE=Release ^
     -DOM_USE_CCACHE=OFF ^
+    -DOM_USE_SYSTEM_CMINPACK=ON ^
     -DOM_USE_SYSTEM_ZLIB=ON ^
+    -DOM_USE_SYSTEM_MINIZIP=ON ^
+    -DOM_USE_SYSTEM_EXPAT=ON ^
+    -DOM_USE_SYSTEM_ZMQ=ON ^
     -DOM_USE_SYSTEM_QWT=ON ^
     -DOM_OMC_ENABLE_FORTRAN=OFF ^
     -DOM_OMC_ENABLE_MOO=OFF ^
@@ -23,6 +31,7 @@ cmake %CMAKE_ARGS% -LAH -G "Ninja" ^
     -DOM_OMC_ENABLE_CPP_RUNTIME=OFF ^
     -DWITH_STATIC_CRT=OFF ^
     -DCMAKE_EXE_LINKER_FLAGS=/DEFAULTLIB:kernel32.lib ^
+    -DCMAKE_CXX_FLAGS="/DWIN32 /EHsc /DQWT_DLL" ^
     -DRUST_OMC_DOWNLOAD_WASI_BUILTINS=ON ^
     -DRUST_OMC_PROFILE=release ^
     -DOM_OMSHELL_ENABLE_TERMINAL=OFF ^

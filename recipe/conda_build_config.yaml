@@ -1,3 +1,7 @@
+# rust memfd crate needs memfd_create (GLIBC_2.27)
+c_stdlib_version:          # [linux]
+  - 2.28                   # [linux]
+
 # bomc link hangs for unknown reason
 c_compiler_version:        # [osx]
   - 21                     # [osx]
